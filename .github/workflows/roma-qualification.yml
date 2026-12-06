@@ -78,6 +78,10 @@ jobs:
             --jobs=2
             //examples/hello:hello_compdb
           test-args: "//examples/hello:hello_compdb_test"
+      - name: Hold the runner for read-only product inspection
+        if: ${{ !cancelled() && steps.qualification.outcome == 'success' }}
+        shell: bash
+        run: sleep 120
       - name: Record artifact hashes and missing paths
         if: ${{ !cancelled() }}
         env:
@@ -163,6 +167,10 @@ jobs:
             --registry="$TOMATO_REGISTRY" --registry="$BAZEL_REGISTRY" \
             --remote_cache= --remote_executor= --jobs=2 \
             --test_output=errors //examples/hello:hello_compdb_test
+      - name: Hold the runner for read-only product inspection
+        if: ${{ !cancelled() && steps.qualification.outcome == 'success' }}
+        shell: bash
+        run: sleep 120
       - name: Record artifact hashes and missing paths
         if: ${{ !cancelled() }}
         env:
