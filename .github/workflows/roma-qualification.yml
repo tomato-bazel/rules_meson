@@ -101,7 +101,12 @@ jobs:
             fi
           done <<< "$ARTIFACTS"
           if [[ ! -s "$evidence/missing.txt" ]]; then
-            mapfile -t products <<< "$ARTIFACTS"
+            products=()
+            while IFS= read -r path; do
+              [[ -n "$path" ]] || continue
+              products+=("$path")
+            done <<< "$ARTIFACTS"
+            test "${#products[@]}" -eq 4
             python3 .github/roma-qualification/meson-compare-products.py roma-out/bin "${products[@]}" > "$evidence/comparison.sha256"
           fi
           {
@@ -190,7 +195,12 @@ jobs:
             fi
           done <<< "$ARTIFACTS"
           if [[ ! -s "$evidence/missing.txt" ]]; then
-            mapfile -t products <<< "$ARTIFACTS"
+            products=()
+            while IFS= read -r path; do
+              [[ -n "$path" ]] || continue
+              products+=("$path")
+            done <<< "$ARTIFACTS"
+            test "${#products[@]}" -eq 4
             python3 .github/roma-qualification/meson-compare-products.py bazel-bin "${products[@]}" > "$evidence/comparison.sha256"
           fi
           {
