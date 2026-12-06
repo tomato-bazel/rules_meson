@@ -78,10 +78,6 @@ jobs:
             --jobs=2
             //examples/hello:hello_compdb
           test-args: "//examples/hello:hello_compdb_test"
-      - name: Hold the runner for read-only product inspection
-        if: ${{ !cancelled() && steps.qualification.outcome == 'success' }}
-        shell: bash
-        run: sleep 120
       - name: Record artifact hashes and missing paths
         if: ${{ !cancelled() }}
         env:
@@ -104,6 +100,10 @@ jobs:
               printf '%s\n' "$path" >> "$evidence/missing.txt"
             fi
           done <<< "$ARTIFACTS"
+          if [[ ! -s "$evidence/missing.txt" ]]; then
+            mapfile -t products <<< "$ARTIFACTS"
+            python3 .github/roma-qualification/meson-compare-products.py roma-out/bin "${products[@]}" > "$evidence/comparison.sha256"
+          fi
           {
             echo "### Roma"
             echo "Build and test outcome: $QUALIFICATION"
@@ -167,10 +167,6 @@ jobs:
             --registry="$TOMATO_REGISTRY" --registry="$BAZEL_REGISTRY" \
             --remote_cache= --remote_executor= --jobs=2 \
             --test_output=errors //examples/hello:hello_compdb_test
-      - name: Hold the runner for read-only product inspection
-        if: ${{ !cancelled() && steps.qualification.outcome == 'success' }}
-        shell: bash
-        run: sleep 120
       - name: Record artifact hashes and missing paths
         if: ${{ !cancelled() }}
         env:
@@ -193,6 +189,10 @@ jobs:
               printf '%s\n' "$path" >> "$evidence/missing.txt"
             fi
           done <<< "$ARTIFACTS"
+          if [[ ! -s "$evidence/missing.txt" ]]; then
+            mapfile -t products <<< "$ARTIFACTS"
+            python3 .github/roma-qualification/meson-compare-products.py bazel-bin "${products[@]}" > "$evidence/comparison.sha256"
+          fi
           {
             echo "### Bazel"
             echo "Build and test outcome: $QUALIFICATION"
@@ -240,17 +240,15 @@ jobs:
             echo 'Roma evidence unavailable.' | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          if ! diff -u "$EVIDENCE_DIR/artifacts.sha256" "$EVIDENCE_DIR/roma/artifacts.sha256"; then
-            echo 'Artifact hashes differ or expected artifacts are missing.' | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
           if [[ -s "$EVIDENCE_DIR/missing.txt" || -s "$EVIDENCE_DIR/roma/missing.txt" ]]; then
             echo 'At least one lane is missing expected artifacts.' | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+          test "$(wc -l < "$EVIDENCE_DIR/comparison.sha256")" -eq 4
+          diff -u "$EVIDENCE_DIR/comparison.sha256" "$EVIDENCE_DIR/roma/comparison.sha256"
           if [[ "$(cat "$EVIDENCE_DIR/result.txt")" != success ||
                 "$(cat "$EVIDENCE_DIR/roma/result.txt")" != success ]]; then
-            echo 'Artifact bytes match. At least one build and test lane failed.' | tee -a "$GITHUB_STEP_SUMMARY"
+            echo 'At least one build and test lane failed.' | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          echo 'All expected artifact bytes match, and both lanes passed.' | tee -a "$GITHUB_STEP_SUMMARY"
+          echo 'All four products matched after accounting only for temporary paths in the introspection JSON and Meson log. Both lanes passed.' | tee -a "$GITHUB_STEP_SUMMARY"
