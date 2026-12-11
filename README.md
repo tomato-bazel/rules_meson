@@ -7,7 +7,7 @@ Bazel with pinned, downloaded meson/ninja toolchains.
 
 ```starlark
 # MODULE.bazel — resolves from the fastverk registry (registry.fastverk.com)
-bazel_dep(name = "rules_meson", version = "0.0.0")
+bazel_dep(name = "rules_meson", version = "0.0.2")
 ```
 
 See the package `BUILD.bazel` / `defs.bzl` for the rules. Part of the
