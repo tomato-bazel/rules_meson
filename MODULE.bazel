@@ -1,8 +1,5 @@
 """rules_meson — hermetic meson → Bazel tooling.
 
-PRIVATE / LOCAL-ONLY. Not published, not registered, not pushed to a
-GitHub remote. Same dev arrangement as rules_lang / rules_owl.
-
 This module provides:
 
   - `meson_tools` extension that http_archives meson 1.7.1 source and
@@ -22,7 +19,7 @@ consumes meson_configure and wraps it with Postgres-specific defaults.
 
 module(
     name = "rules_meson",
-    version = "0.0.1",
+    version = "0.0.2",
 )
 
 bazel_dep(name = "platforms", version = "1.0.0")
