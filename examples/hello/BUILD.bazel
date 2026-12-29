@@ -9,12 +9,12 @@ load("//meson:meson_configure.bzl", "meson_configure")
 meson_configure(
     name = "hello_compdb",
     srcs = [
-        "meson.build",
         "hello.c",
+        "meson.build",
     ],
-    marker = "meson.build",
-    auxiliary_tools = ["roma_aux_probe"],
     auxiliary_tool_environment = {"aux_data.txt": "ROMA_MESON_AUX_DATA"},
+    auxiliary_tools = ["roma_aux_probe"],
+    marker = "meson.build",
     required_custom_outputs = ["generated.h"],
 )
 

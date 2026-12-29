@@ -22,15 +22,15 @@ cc_library(
 cc_library(
     name = "dombindings",
     srcs = [
-        "dom/bindings/FooBinding.cpp",
         "dom/bindings/BindingUtils.cpp",
+        "dom/bindings/FooBinding.cpp",
         "dom/bindings/FooBinding.h",
-    ],
-    includes = [
-        "dom/bindings",
     ],
     defines = [
         "MOZILLA_INTERNAL_API",
+    ],
+    includes = [
+        "dom/bindings",
     ],
     deps = [
         ":xpcom",

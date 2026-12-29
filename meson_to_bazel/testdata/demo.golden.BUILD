@@ -13,17 +13,17 @@ cc_library(
     srcs = [
         "core.c",
     ],
-    includes = [
-        ".",
-        "inc",
-    ],
-    defines = [
-        "CORE_BUILD",
-    ],
     copts = [
         "-Wall",
         "-O0",
         "-g",
+    ],
+    defines = [
+        "CORE_BUILD",
+    ],
+    includes = [
+        ".",
+        "inc",
     ],
 )
 
@@ -32,14 +32,14 @@ cc_binary(
     srcs = [
         "main.c",
     ],
-    includes = [
-        ".",
-        "inc",
-    ],
     copts = [
         "-Wall",
         "-O0",
         "-g",
+    ],
+    includes = [
+        ".",
+        "inc",
     ],
     deps = [
         ":core",

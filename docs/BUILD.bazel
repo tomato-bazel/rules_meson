@@ -1,0 +1,10 @@
+load("@rules_readme//readme:module.bzl", "module_readme")
+
+# The README is generated: edit README.md.tmpl, then bazel run //docs:module_readme.write.
+module_readme(
+    name = "module_readme",
+    setup = """
+# MODULE.bazel — resolves from the fastverk registry (registry.fastverk.com)
+""",
+    template = "README.md.tmpl",
+)
