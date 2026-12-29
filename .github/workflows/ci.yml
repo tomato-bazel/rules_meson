@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -23,6 +22,11 @@ env:
   BAZEL_REGISTRY: https://bcr.bazel.build
 
 jobs:
+  rules:
+    uses: tomato-bazel/setup-tbzl/.github/workflows/rules-ci.yml@v1
+    with:
+      bazel-flags: --output_groups=+log,+introspect,+headers
+
   roma:
     name: Roma
     if: >-
@@ -137,37 +141,14 @@ jobs:
             cat "$EVIDENCE_DIR/missing.txt"
             exit 1
           fi
-  bazel:
-    name: Bazel
-    if: github.event_name == 'pull_request'
-    env:
-      USE_BAZEL_VERSION: 9.1.0
+
+  gate:
+    name: rules gate
+    if: always()
+    needs: [rules, roma]
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        id: source
+      - uses: tomato-bazel/setup-tbzl/gate@v1
         with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: bazel-contrib/setup-bazel@bbf8fe8b219f642c7f8bc673215f28eb1d9dec51
-      - name: Build with Bazel
-        id: build
-        shell: bash
-        run: |
-          set -euo pipefail
-          scratch=$(mktemp -d "$RUNNER_TEMP/qualification-bazel.XXXXXX")
-          printf 'BAZEL_OUTPUT_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
-          bazel --nosystem_rc --nohome_rc --output_user_root="$scratch" build \
-            --registry="$TOMATO_REGISTRY" --registry="$BAZEL_REGISTRY" \
-            --remote_cache= --remote_executor= --jobs=2 \
-            --output_groups=+log,+introspect,+headers //examples/hello:hello_compdb
-      - name: Test with Bazel
-        if: ${{ !cancelled() && steps.build.outcome != 'skipped' && env.BAZEL_OUTPUT_ROOT != '' }}
-        id: qualification
-        shell: bash
-        run: |
-          bazel --nosystem_rc --nohome_rc --output_user_root="$BAZEL_OUTPUT_ROOT" test \
-            --registry="$TOMATO_REGISTRY" --registry="$BAZEL_REGISTRY" \
-            --remote_cache= --remote_executor= --jobs=2 \
-            --test_output=errors //examples/hello:hello_compdb_test
+          needs: ${{ toJSON(needs) }}
+          may-skip: roma

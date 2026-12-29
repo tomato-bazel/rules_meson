@@ -1,1 +1,3 @@
 exports_files(["INTERNAL.md"])
+
+exports_files(["README.md"])
