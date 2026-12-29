@@ -33,4 +33,4 @@ meson_tools = use_extension("//meson:meson_tools.bzl", "meson_tools")
 use_repo(meson_tools, "meson_dist", "ninja_dist")
 
 # README.md and docs/ are generated.
-bazel_dep(name = "rules_readme", version = "0.0.5", dev_dependency = True)
+bazel_dep(name = "rules_readme", version = "0.0.6", dev_dependency = True)
